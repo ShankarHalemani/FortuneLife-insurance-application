@@ -7,6 +7,8 @@ import com.techlabs.app.exception.FortuneLifeException;
 import com.techlabs.app.exception.InsurancePlanException;
 import com.techlabs.app.mapper.PlanMapper;
 import com.techlabs.app.repository.InsurancePlanRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -16,12 +18,13 @@ import java.util.Optional;
 
 @Service
 public class InsurancePlanServiceImpl implements InsurancePlanService {
+
+    private static final Logger logger = LoggerFactory.getLogger(InsurancePlanServiceImpl.class);
     @Autowired
     private InsurancePlanRepository planRepository;
 
     @Autowired
     private PlanMapper planMapper;
-
 
     @Override
     public List<PlanDto> getAllPlans() {
@@ -44,14 +47,14 @@ public class InsurancePlanServiceImpl implements InsurancePlanService {
     @Override
     public PlanDto createNewPlan(PlanDto planDto) {
         Optional<InsurancePlan> plan = planRepository.findByPlanName(planDto.getPlanName());
-        if(plan.isPresent()){
+        if (plan.isPresent()) {
             throw new InsurancePlanException("Insurance Plan with same name already exists");
         }
         InsurancePlan insurancePlan = planMapper.dtoToEntity(planDto);
         List<InsuranceScheme> schemes = new ArrayList<>();
         insurancePlan.setSchemes(schemes);
         InsurancePlan savedPlan = planRepository.save(insurancePlan);
-        System.out.println(savedPlan.getId());
+        logger.info("Insurance plan saved with ID: {}", savedPlan.getId());
 
         return planMapper.entityToDto(savedPlan);
     }
@@ -59,7 +62,8 @@ public class InsurancePlanServiceImpl implements InsurancePlanService {
     @Override
     public PlanDto updateExistingPlan(PlanDto planDto) {
         InsurancePlan plan = planRepository.findById(planDto.getId())
-                .orElseThrow(() -> new InsurancePlanException("Insurance Plan with ID : " + planDto.getId() + " cannot be found"));
+                .orElseThrow(() -> new InsurancePlanException(
+                        "Insurance Plan with ID : " + planDto.getId() + " cannot be found"));
         if (!plan.getActive()) {
             throw new InsurancePlanException("Insurance Plan with ID : " + plan.getId() + " is not active");
         }

@@ -15,6 +15,7 @@ import java.time.LocalDate;
 import java.util.Set;
 
 @Entity
+@Table(name = "app_user")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -26,8 +27,7 @@ public class User {
     private Long id;
 
     @NotBlank
-    @Pattern(regexp = "^(?=.*[A-Za-z0-9])(?=.*[@$!%*#?&])[A-Za-z0-9@$!%*#?&]+$",
-            message = "Username must contain alphanumeric characters and at least one special character.")
+    @Pattern(regexp = "^(?=.*[A-Za-z0-9])(?=.*[@$!%*#?&])[A-Za-z0-9@$!%*#?&]+$", message = "Username must contain alphanumeric characters and at least one special character.")
     @Column(nullable = false, unique = true)
     private String username;
 

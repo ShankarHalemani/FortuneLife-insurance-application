@@ -23,4 +23,6 @@ public interface CommissionRepository extends JpaRepository<Commission, Long> {
 			@Param("agentId") Long agentId, @Param("commissionType") String commissionType,
 			@Param("agentFirstName") String agentFirstName, Pageable pageable);
 
+	@Query("SELECT COALESCE(SUM(c.amount), 0) FROM Commission c")
+	Double getTotalCommissionPaid();
 }

@@ -22,9 +22,9 @@ public class ClaimController {
     @Operation(summary = "Apply For Policy Claim ")
     @PostMapping("/customer/{customerId}/Insurance-policy/{policyId}")
     public ResponseEntity<ClaimDto> applyForPolicyClaim(@PathVariable(name = "customerId") Long customerId,
-                                                        @PathVariable(name = "policyId") String policyId, @Valid @RequestBody ClaimDto claimDto) {
-        logger.info("Claiming the Policy with ID : {} by customer with ID : {}",policyId, customerId);
-        System.out.println(claimDto.toString());
+            @PathVariable(name = "policyId") String policyId, @Valid @RequestBody ClaimDto claimDto) {
+        logger.info("Claiming the Policy with ID : {} by customer with ID : {}", policyId, customerId);
+        logger.debug("Claim details: {}", claimDto);
 
         ClaimDto claim = claimService.applyForPolicyClaim(customerId, policyId, claimDto);
 
@@ -34,10 +34,10 @@ public class ClaimController {
     @Operation(summary = "All Pending Claims For Approval")
     @GetMapping
     public ResponseEntity<PageResponse<ClaimDto>> getAllClaims(@RequestParam(required = false) Long id,
-                                                               @RequestParam(required = false) String bankAccountNumber,
-                                                               @RequestParam(required = false) String claimStatus,
-                                                               @RequestParam(name = "page", defaultValue = "0") int page,
-                                                               @RequestParam(name = "size", defaultValue = "10") int size) {
+            @RequestParam(required = false) String bankAccountNumber,
+            @RequestParam(required = false) String claimStatus,
+            @RequestParam(name = "page", defaultValue = "0") int page,
+            @RequestParam(name = "size", defaultValue = "10") int size) {
         logger.info("Fetching All The Claim Requests");
         PageResponse<ClaimDto> claims = claimService.getAllClaims(id, bankAccountNumber, claimStatus, page, size);
 
@@ -47,8 +47,8 @@ public class ClaimController {
     @Operation(summary = "Approve Or Reject A Claim")
     @PutMapping("/approve/{id}")
     public ResponseEntity<String> approveOrRejectClaim(@PathVariable("id") Long id,
-                                                       @RequestParam String operation, @RequestParam String message) {
-        logger.info("Approving Or Rejecting A claim with ID : {}",id);
+            @RequestParam String operation, @RequestParam String message) {
+        logger.info("Approving Or Rejecting A claim with ID : {}", id);
         String activatedMessage = claimService.approveOrRejectClaim(id, operation, message);
         return new ResponseEntity<>(activatedMessage, HttpStatus.OK);
     }
@@ -56,7 +56,7 @@ public class ClaimController {
     @Operation(summary = "Get claim by ID")
     @GetMapping("/{id}")
     public ResponseEntity<ClaimDto> getClaimById(@PathVariable(name = "id") Long id) {
-        logger.info("Fetching The Claim by ID : {}",id);
+        logger.info("Fetching The Claim by ID : {}", id);
         ClaimDto claim = claimService.getClaimById(id);
 
         return new ResponseEntity<>(claim, HttpStatus.OK);

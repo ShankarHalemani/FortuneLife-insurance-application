@@ -43,8 +43,8 @@ public class AdminServiceImpl implements AdminService {
     private PasswordEncoder passwordEncoder;
 
     public AdminServiceImpl(AdminRepository adminRepository, UserRepository userRepository,
-                            RoleRepository roleRepository, UserMapper userMapper, AddressRepository addressRepository,
-                            JwtTokenProvider jwtTokenProvider, PasswordEncoder passwordEncoder) {
+            RoleRepository roleRepository, UserMapper userMapper, AddressRepository addressRepository,
+            JwtTokenProvider jwtTokenProvider, PasswordEncoder passwordEncoder) {
         super();
         this.adminRepository = adminRepository;
         this.userRepository = userRepository;
@@ -97,7 +97,7 @@ public class AdminServiceImpl implements AdminService {
 
     @Override
     public PageResponse<AdminDto> getAllAdmins(Long id, String userName, String name, String mobileNumber, String email,
-                                               Boolean active, int page, int size) {
+            Boolean active, int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
         Page<Admin> admins = adminRepository.findByIdAndUserNameAndNameAndMobileNumberAndEmailAndActive(id, userName,
                 name, mobileNumber, email, active, pageable);
@@ -134,11 +134,12 @@ public class AdminServiceImpl implements AdminService {
             throw new AdminRelatedException("No Admin Found for Id " + userDto.getId());
         }
 
-//		Optional<Address> addressById = addressRepository.findById(userDto.getAddressDto().getId());
-//		if (addressById.isEmpty()) {
-//			throw new AdminRelatedException("No Address Found for Address Id " + userDto.getAddressDto().getId());
-//		}
-        // System.out.println(userDto);
+        // Optional<Address> addressById =
+        // addressRepository.findById(userDto.getAddressDto().getId());
+        // if (addressById.isEmpty()) {
+        // throw new AdminRelatedException("No Address Found for Address Id " +
+        // userDto.getAddressDto().getId());
+        // }
         User userForUpdate = userMapper.dtoToEntity(userDto);
         userForUpdate.setToken(user.get().getToken());
         userForUpdate.setId(userDto.getId());
@@ -151,13 +152,6 @@ public class AdminServiceImpl implements AdminService {
             address.setId(user.get().getAddress().getId());
             addressRepository.save(address);
         }
-
-
-        // Debugging: Log before saving
-        // System.out.println("Saving Address: " + address);
-
-
-        // System.out.println("Saving User: " + userForUpdate);
 
         userForUpdate = userRepository.save(userForUpdate);
 
@@ -240,6 +234,5 @@ public class AdminServiceImpl implements AdminService {
         return adminDto;
 
     }
-
 
 }

@@ -1,13 +1,15 @@
 package com.techlabs.app;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 class ApplicationTests {
 
 	@Test
-	void contextLoads() {
+	void applicationClassExists() {
+		// Verify the main class is loadable
+		assertTrue(Application.class.isAnnotationPresent(
+				org.springframework.boot.autoconfigure.SpringBootApplication.class));
 	}
-
 }

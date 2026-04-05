@@ -13,7 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
 
-import java.security.Key;
+import javax.crypto.SecretKey;
 import java.util.Date;
 import java.util.stream.Collectors;
 
@@ -31,47 +31,45 @@ public class JwtTokenProvider {
     public String generateToken(Authentication authentication) {
         String usernameOrEmail = authentication.getName();
 
-        User user = userRepository.findUserByUsernameOrEmail(usernameOrEmail, usernameOrEmail).orElseThrow(() -> new UserRelatedException("User with username or Email " + usernameOrEmail + " cannot be found"));
+        User user = userRepository.findUserByUsernameOrEmail(usernameOrEmail, usernameOrEmail)
+                .orElseThrow(() -> new UserRelatedException(
+                        "User with username or Email " + usernameOrEmail + " cannot be found"));
         String username = user.getUsername();
 
         Date currentDate = new Date();
         Date expireDate = new Date(currentDate.getTime() + jwtExpirationDate);
 
-        String token = Jwts.builder()
-                .setSubject(username)
+        return Jwts.builder()
+                .subject(username)
                 .claim("roles", authentication.getAuthorities().stream()
                         .map(authority -> authority.getAuthority())
                         .collect(Collectors.toList()))
-                .setIssuedAt(new Date())
-                .setExpiration(expireDate)
+                .issuedAt(currentDate)
+                .expiration(expireDate)
                 .signWith(key())
                 .compact();
-
-        return token;
     }
 
-    private Key key() {
+    private SecretKey key() {
         return Keys.hmacShaKeyFor(Decoders.BASE64.decode(jwtSecret));
     }
 
     public String getUsername(String token) {
-    	 Claims claims = Jwts.parser()
-                 .setSigningKey(key())
-                 .build()
-                 .parseClaimsJws(token)
-                 .getBody();
-         String username = claims.getSubject();
-         return username;
-     }
+        Claims claims = Jwts.parser()
+                .verifyWith(key())
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
+        return claims.getSubject();
+    }
 
-     
-     public boolean validateToken(String token){
-         try{
-             Jwts.parser()
-                     .setSigningKey(key())
-                     .build()
-                     .parse(token);
-             return true;
+    public boolean validateToken(String token) {
+        try {
+            Jwts.parser()
+                    .verifyWith(key())
+                    .build()
+                    .parseSignedClaims(token);
+            return true;
         } catch (MalformedJwtException ex) {
             throw new APIException(HttpStatus.BAD_REQUEST, "Invalid JWT token");
         } catch (ExpiredJwtException ex) {

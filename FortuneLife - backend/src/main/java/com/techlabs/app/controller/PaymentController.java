@@ -1,12 +1,7 @@
 package com.techlabs.app.controller;
 
-import com.stripe.exception.StripeException;
-import com.stripe.model.PaymentIntent;
 import com.techlabs.app.dto.PaymentDto;
-import com.techlabs.app.entity.Payment;
-import com.techlabs.app.enums.PaymentStatus;
-import com.techlabs.app.repository.PaymentRepository;
-import com.techlabs.app.service.StripePaymentService;
+import com.techlabs.app.service.PaymentService;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
@@ -18,7 +13,6 @@ import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -28,37 +22,35 @@ public class PaymentController {
     private static final Logger logger = LoggerFactory.getLogger(PaymentController.class);
 
     @Autowired
-    private StripePaymentService paymentService;
+    private PaymentService paymentService;
 
-    @Autowired
-    private PaymentRepository paymentRepository;
-
-    @PostMapping("/charge")
-    public ResponseEntity<Object> chargeCard(@Valid @RequestBody PaymentDto paymentDto) {
-      logger.info("Initiating new Payment");
-        Payment payment = new Payment();
+    @Operation(summary = "Create Razorpay Order")
+    @PostMapping("/create-order")
+    public ResponseEntity<Object> createOrder(@Valid @RequestBody PaymentDto paymentDto) {
+        logger.info("Creating Razorpay order for policy: {}", paymentDto.getPolicyId());
         try {
+            Map<String, Object> order = paymentService.createOrder(paymentDto);
+            return ResponseEntity.ok(order);
+        } catch (Exception e) {
+            logger.error("Failed to create order: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
+    }
 
-            PaymentIntent paymentIntent = paymentService.createPaymentIntent(paymentDto,payment);
-
-            Map<String, Object> response = new HashMap<>();
-            response.put("clientSecret", paymentIntent.getClientSecret());
-            response.put("id", paymentIntent.getId());
-            response.put("status", paymentIntent.getStatus());
-
-            payment.setPaymentStatus(PaymentStatus.PAID.name());
-            paymentRepository.save(payment);
-
-            return ResponseEntity.ok(response);
-
-        } catch (StripeException e) {
-            Map<String, Object> errorResponse = new HashMap<>();
-            errorResponse.put("error", e.getMessage());
-
-            payment.setPaymentStatus(PaymentStatus.UNPAID.name());
-            paymentRepository.save(payment);
-
-            return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
+    @Operation(summary = "Verify Razorpay Payment and Save")
+    @PostMapping("/verify")
+    public ResponseEntity<Object> verifyPayment(@RequestBody Map<String, String> paymentData) {
+        logger.info("Verifying Razorpay payment");
+        try {
+            Map<String, Object> result = paymentService.verifyAndSavePayment(
+                    paymentData.get("razorpay_order_id"),
+                    paymentData.get("razorpay_payment_id"),
+                    paymentData.get("razorpay_signature"),
+                    paymentData.get("policyId"));
+            return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            logger.error("Payment verification failed: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
     }
 
@@ -72,11 +64,11 @@ public class PaymentController {
 
     @Secured("ADMIN")
     @GetMapping("/revenue")
-    public Double getRevenue(@RequestParam("startDate") String startDateStr, @RequestParam("endDate") String endDateStr) {
+    public Double getRevenue(@RequestParam("startDate") String startDateStr,
+            @RequestParam("endDate") String endDateStr) {
         logger.info("Generating revenue");
         LocalDateTime startDate = LocalDateTime.parse(startDateStr);
         LocalDateTime endDate = LocalDateTime.parse(endDateStr);
-
         return paymentService.calculateTotalRevenue(startDate, endDate);
     }
 }

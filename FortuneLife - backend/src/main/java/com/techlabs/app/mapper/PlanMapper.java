@@ -2,6 +2,8 @@ package com.techlabs.app.mapper;
 
 import com.techlabs.app.dto.PlanDto;
 import com.techlabs.app.entity.InsurancePlan;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -10,6 +12,8 @@ import java.util.List;
 
 @Component
 public class PlanMapper {
+
+    private static final Logger logger = LoggerFactory.getLogger(PlanMapper.class);
 
     @Autowired
     private SchemeMapper schemeMapper;
@@ -27,7 +31,7 @@ public class PlanMapper {
         planDto.setId(insurancePlan.getId());
         planDto.setPlanName(insurancePlan.getPlanName());
         planDto.setActive(insurancePlan.getActive());
-        System.out.println(planDto);
+        logger.debug("Mapped InsurancePlan to PlanDto: {}", planDto.getPlanName());
 
         return planDto;
     }

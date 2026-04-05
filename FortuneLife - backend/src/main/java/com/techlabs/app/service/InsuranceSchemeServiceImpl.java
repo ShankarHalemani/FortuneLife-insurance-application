@@ -79,23 +79,23 @@ public class InsuranceSchemeServiceImpl implements InsuranceSchemeService {
 	public SchemeDto createScheme(RequestSchemeDto schemeDto, Long planId) {
 		InsurancePlan insurancePlan = planRepository.findById(planId).orElseThrow(
 				() -> new FortuneLifeException("Insurance plan with ID : " + planId + " cannot be found"));
-		Optional<InsuranceScheme> check=schemeRepository.findBySchemeName(schemeDto.getSchemeName());
+		Optional<InsuranceScheme> check = schemeRepository.findBySchemeName(schemeDto.getSchemeName());
 
-		if(check.isPresent()){
-			throw  new FortuneLifeException("Scheme with name : " + schemeDto.getSchemeName() + " already exists");
+		if (check.isPresent()) {
+			throw new FortuneLifeException("Scheme with name : " + schemeDto.getSchemeName() + " already exists");
 		}
 
 		if (!insurancePlan.getActive()) {
 			throw new FortuneLifeException("Insurance plan with ID : " + planId + " is not active");
 		}
 
-		if(schemeDto.getMinInvestmentTime()<0 && schemeDto.getMinInvestmentTime() >schemeDto.getMaxInvestmentTime()){
+		if (schemeDto.getMinInvestmentTime() < 0
+				&& schemeDto.getMinInvestmentTime() > schemeDto.getMaxInvestmentTime()) {
 			throw new FortuneLifeException("Minimum time should be less than Maximum Time!");
 		}
-		if(schemeDto.getMinAmount()<0 && schemeDto.getMinAmount() >schemeDto.getMaxAmount()){
+		if (schemeDto.getMinAmount() < 0 && schemeDto.getMinAmount() > schemeDto.getMaxAmount()) {
 			throw new FortuneLifeException("Minimum Amount should be less than Maximum Amount!");
 		}
-
 
 		InsuranceScheme insuranceScheme = new InsuranceScheme();
 		insuranceScheme.setActive(true);
@@ -156,8 +156,6 @@ public class InsuranceSchemeServiceImpl implements InsuranceSchemeService {
 		insuranceScheme.setSchemeName(schemeDto.getSchemeName());
 
 		SchemeDetails schemeDetails = insuranceScheme.getSchemeDetails();
-//		System.out.println(schemeDto.getSchemeImage()
-//				+ "=========================================================================================");
 		schemeDetails.setSchemeImage(schemeDto.getSchemeImage());
 		schemeDetails.setDescription(schemeDto.getDescription());
 		schemeDetails.setMinAmount(schemeDto.getMinAmount());

@@ -44,7 +44,11 @@ public class AuthServiceImpl implements AuthService {
     private TokenRepository tokenRepository;
     private OtpRepository otpRepository;
 
-    public AuthServiceImpl(OtpRepository otpRepository, TokenRepository tokenRepository, AddressRepository addressRepository, CustomerRepository customerRepository, AgentRepository agentRepository, EmployeeRepository employeeRepository, AdminRepository adminRepository, UserRepository userRepository, RoleRepository roleRepository, JwtTokenProvider jwtTokenProvider, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager, UserMapper userMapper) {
+    public AuthServiceImpl(OtpRepository otpRepository, TokenRepository tokenRepository,
+            AddressRepository addressRepository, CustomerRepository customerRepository, AgentRepository agentRepository,
+            EmployeeRepository employeeRepository, AdminRepository adminRepository, UserRepository userRepository,
+            RoleRepository roleRepository, JwtTokenProvider jwtTokenProvider, PasswordEncoder passwordEncoder,
+            AuthenticationManager authenticationManager, UserMapper userMapper) {
         this.otpRepository = otpRepository;
         this.tokenRepository = tokenRepository;
         this.addressRepository = addressRepository;
@@ -242,7 +246,6 @@ public class AuthServiceImpl implements AuthService {
             return false;
         Set<Role> roles = byUsername.get().getRoles();
         for (Role role : roles) {
-            //System.out.println(role.getRoleName() + "==========================================================ROLENAME" + forrole);
             if (role.getRoleName().equalsIgnoreCase(forrole))
                 return true;
         }
@@ -264,7 +267,8 @@ public class AuthServiceImpl implements AuthService {
 
         String username = jwtTokenProvider.getUsername(token);
         User user = userRepository.findUserByUsernameOrEmail(username, username)
-                .orElseThrow(() -> new UserRelatedException("User with username or email : " + username + " cannot be found"));
+                .orElseThrow(() -> new UserRelatedException(
+                        "User with username or email : " + username + " cannot be found"));
 
         return userMapper.entityToDto(user);
     }
@@ -272,7 +276,6 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public String forgetPassWord(ForgetPassword forgetPassword) {
 
-       // System.out.println(forgetPassword + "====================================");
         User user = userRepository
                 .findUserByUsernameOrEmail(forgetPassword.getUserName(), forgetPassword.getUserName())
                 .orElseThrow(() -> new UserRelatedException(
@@ -295,7 +298,7 @@ public class AuthServiceImpl implements AuthService {
         Otp otp = otpRepository.findById(forgetPassword.getSourceValue())
                 .orElseThrow(() -> new FortuneLifeException("Invalid Email or Phone Number"));
         otp.incrementAttemptCount();
-        otp=otpRepository.save(otp);
+        otp = otpRepository.save(otp);
         boolean check = otp.getOtpCode().equalsIgnoreCase(forgetPassword.getOtpReceived());
 
         if (otp.hasExceededMaxAttempts()) {
@@ -328,7 +331,7 @@ public class AuthServiceImpl implements AuthService {
             throw new UserRelatedException("User is not active");
         }
 
-        //First name coming here is actually entered current password set in front end
+        // First name coming here is actually entered current password set in front end
         boolean check = passwordEncoder.matches(userDto.getFirstName(), user.getPassword());
 
         if (!check) {
